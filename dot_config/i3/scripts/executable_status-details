@@ -1,6 +1,0 @@
-#!/bin/sh
-set -eu
-
-config_dir=${XDG_CONFIG_HOME:-$HOME/.config}
-details="$(i3status --run-once -c "$config_dir/i3status/details")"
-exec notify-send -a i3 -i utilities-system-monitor 'System status' "$details"

@@ -1,1 +1,102 @@
-{{- template "i3status" (dict "palette" .palette "details" false) -}}
+{{- $temperature := output "sh" "-c" `
+for sensor in /sys/class/thermal/thermal_zone*; do
+    [ -r "$sensor/type" ] && [ -r "$sensor/temp" ] || continue
+    case "$(cat "$sensor/type")" in
+        x86_pkg_temp|cpu-thermal|cpu_thermal) printf '%s' "$sensor/temp"; exit ;;
+    esac
+done
+for sensor in /sys/class/hwmon/hwmon*; do
+    [ -r "$sensor/name" ] && [ -r "$sensor/temp1_input" ] || continue
+    case "$(cat "$sensor/name")" in
+        coretemp|k10temp|zenpower|k8temp) printf '%s' "$sensor/temp1_input"; exit ;;
+    esac
+done
+` | trim -}}
+general {
+    output_format = "i3bar"
+    colors = true
+    color_good = "{{ .palette.accent }}"
+    color_degraded = "{{ .palette.amber }}"
+    color_bad = "{{ .palette.alert }}"
+    interval = 3
+}
+
+order += "wireless _first_"
+order += "ethernet _first_"
+order += "volume master"
+order += "cpu_usage"
+{{ if $temperature -}}
+order += "cpu_temperature 0"
+{{ end -}}
+order += "memory"
+order += "disk /"
+order += "path_exists docker"
+order += "battery all"
+order += "tztime local"
+
+wireless _first_ {
+    format_up = "  %quality"
+    format_down = ""
+}
+
+ethernet _first_ {
+    format_up = "󰈀  LAN"
+    format_down = ""
+}
+
+volume master {
+    format = "  %volume"
+    format_muted = "󰝟  Mute"
+    device = "pulse"
+}
+
+cpu_usage {
+    format = "  %usage"
+    max_threshold = 85
+    degraded_threshold = 65
+}
+
+{{ if $temperature -}}
+cpu_temperature 0 {
+    format = "  %degrees°C"
+    path = "{{ $temperature }}"
+    max_threshold = 85
+}
+
+{{ end -}}
+disk "/" {
+    format = "  %avail"
+    low_threshold = 10
+    threshold_type = percentage_avail
+}
+
+path_exists docker {
+    path = "/run/docker.pid"
+    format = "  Docker"
+    format_down = ""
+}
+
+memory {
+    memory_used_method = "memavailable"
+    threshold_critical = "5%"
+    format = "󰍛  %used"
+    threshold_degraded = "15%"
+    format_degraded = "󰍛  %used"
+}
+
+battery all {
+    format = "%status  %percentage"
+    format_down = ""
+    last_full_capacity = true
+    integer_battery_capacity = true
+    status_chr = ""
+    status_bat = ""
+    status_full = ""
+    status_unk = ""
+    low_threshold = 15
+    threshold_type = "percentage"
+}
+
+tztime local {
+    format = "  %a %d %b    %H:%M"
+}

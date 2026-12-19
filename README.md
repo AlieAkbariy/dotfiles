@@ -7,8 +7,9 @@ NetworkManager, Bluetooth, clipboard history, screenshots, and lock-on-idle
 and suspend. JetBrains Mono is the UI font, with Papirus app icons
 and Nerd Font glyphs on the top bar.
 
-The icon-only top bar shows system status. Middle-click the bar for network, volume, CPU temperature and usage, memory, disk space, Docker, battery, and the clock.
-Temperature and battery display when the system exposes those readings.
+Workspace buttons use icons. The status area displays network, volume, CPU
+usage and temperature, memory usage, free disk space, Docker status, battery,
+and the local date and time.
 
 ## Install on Arch
 
