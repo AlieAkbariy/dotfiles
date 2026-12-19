@@ -1,0 +1,11 @@
+[palette]
+base = "#10161D"
+panel = "#17212A"
+raised = "#22313D"
+edge = "#344653"
+text = "#E6EDF3"
+muted = "#A5B6C5"
+accent = "#82DCC7"
+blue = "#8FC5F4"
+amber = "#EAC484"
+alert = "#F5A5A5"

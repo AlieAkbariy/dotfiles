@@ -1,0 +1,16 @@
+#!/bin/sh
+
+# Xorg provides DISPLAY and XAUTHORITY through startx.
+unset WAYLAND_DISPLAY GDK_BACKEND QT_QPA_PLATFORM GTK_USE_PORTAL GTK_THEME
+unset QT_WAYLAND_DISABLE_WINDOWDECORATION MOZ_ENABLE_WAYLAND ELECTRON_OZONE_PLATFORM_HINT
+export XDG_CURRENT_DESKTOP=i3 XDG_SESSION_DESKTOP=i3 XDG_SESSION_TYPE=x11
+export QT_QPA_PLATFORMTHEME=qt6ct XCURSOR_SIZE=24
+
+# Fish can retain these variables from the former Wayland config.
+fish --no-config -c 'set -eU XDG_SESSION_TYPE; set -eU GDK_BACKEND' >/dev/null 2>&1 || :
+
+for hook in /etc/X11/xinit/xinitrc.d/?*.sh; do
+    [ ! -x "$hook" ] || . "$hook"
+done
+
+exec i3 -c "${XDG_CONFIG_HOME:-$HOME/.config}/i3/config"

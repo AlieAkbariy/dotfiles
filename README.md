@@ -1,70 +1,54 @@
-# Arch Hyprland Dotfiles
+# Arch i3 dotfiles
 
-Minimal Arch Linux dotfiles managed with [chezmoi](https://www.chezmoi.io/).
+An X11 desktop managed with chezmoi. i3 handles tiling, i3bar keeps workspaces
+and system metrics visible at the top, and Picom, Rofi, Dunst, and Alacritty share a
+graphite palette with a muted teal accent. The session includes Fish, Dolphin,
+NetworkManager, Bluetooth, clipboard history, screenshots, and lock-on-idle
+and suspend.
 
-This setup targets a Wayland desktop built around Hyprland, Waybar, Wofi, Foot,
-Fish, NetworkManager, PipeWire, GTK/Qt dark theme, screenshots, clipboard
-history, lock/idle tools, fonts, and a small set of terminal utilities.
+## Install on Arch
 
-## Install
-
-From a fresh Arch TTY:
+From a local TTY, run the commands as your desktop user. The installer uses
+sudo for package operations and runs a full Arch upgrade when packages are
+missing.
 
 ```bash
 sudo pacman -Syu --needed chezmoi git
-chezmoi init --apply <repo-url>
-sudo reboot
+chezmoi init --apply git@github.com:AlieAkbariy/dotfiles.git
+startx
 ```
 
-After reboot:
+See [fresh Arch setup](docs/FRESH_ARCH.md) for network and developer tooling
+setup and [migration](docs/MIGRATION.md) for switching an existing desktop.
 
-```bash
-Hyprland
-```
+## Controls
 
-## Included
+| Shortcut | Action |
+| --- | --- |
+| Super+Enter | Terminal |
+| Super+D / Super+Space / right-click the top bar | Applications |
+| Super+grave | Find an open window |
+| Super+E | Files |
+| Super+Q | Close window |
+| Super+arrows | Focus; add Shift to move, Ctrl to resize |
+| Super+R | Resize mode, Escape to return |
+| Super+H / Super+B | Horizontal / vertical split |
+| Super+F / Super+Shift+F | Fullscreen / floating |
+| Super+1–0 | Switch workspace; add Shift to move and follow, Ctrl to move only |
+| Super+Tab / Super+Shift+Tab | Show / send window to scratchpad |
+| Super+V / Super+T | Clipboard history / choose wallpaper |
+| Print / Shift+Print / Ctrl+Print | Select and annotate / save full screen / select and copy |
+| Alt+Shift | Toggle US and Persian layouts |
+| Super+L | Lock |
+| Super+Shift+E | Session menu |
+| Super+Shift+C / Super+Shift+R | Reload / restart i3 |
 
-- Hyprland desktop config
-- Waybar status bar
-- Wofi launcher
-- Foot terminal with server/client launcher
-- Fish shell config
-- GTK/Qt dark theme defaults
-- NetworkManager and Bluetooth applet setup
-- Clipboard history and screenshot scripts
-- Lock screen, idle handling, wallpaper switching
-- Arch package/bootstrap scripts
+The session uses Xorg's detected display modes. An executable
+`~/.config/i3/local-session` can set per-host display placement, refresh
+rates, or input properties before the wallpaper and desktop services start.
 
-## Keybinds
+## Maintain
 
-- `SUPER+Enter`: terminal
-- `SUPER+D` or `SUPER+Space`: launcher
-- `SUPER+T`: change wallpaper
-- `SUPER+L`: lock
-- `SUPER+CTRL+T`: restart Foot server
-- `Print`: area screenshot
-- `Shift+Print`: full screenshot
-- `SUPER+Shift+E`: power menu
-
-## Update
-
-```bash
-chezmoi update
-```
-
-## Validate
-
-```bash
-./tools/validate.sh
-```
-
-## Notes
-
-Review the bootstrap script before applying on a new machine:
-
-```text
-.chezmoiscripts/run_onchange_before_00-install-arch-packages.sh.tmpl
-```
-
-Secrets are not included. Keep private aliases, keys, tokens, and machine-only
-settings out of the public repo or manage them with chezmoi encryption.
+Run `chezmoi update` for updates and `./tools/validate.sh` to validate the
+templates and package list. Keep credentials and machine-specific shell
+aliases in private, unmanaged files.

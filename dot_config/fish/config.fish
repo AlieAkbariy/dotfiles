@@ -5,8 +5,6 @@ end
 # Disabling greeting message of fish
 set fish_greeting
 
-set -Ux XDG_SESSION_TYPE wayland
-set -Ux GDK_BACKEND wayland
 
 set -x SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
 

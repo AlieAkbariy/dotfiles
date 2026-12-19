@@ -1,0 +1,46 @@
+[window]
+padding = { x = 14, y = 12 }
+dynamic_padding = true
+decorations = "None"
+
+[font]
+normal = { family = "JetBrains Mono", style = "Regular" }
+size = 11.0
+
+[cursor]
+style = { shape = "Beam", blinking = "On" }
+
+[colors.primary]
+background = "{{ .palette.base }}"
+foreground = "{{ .palette.text }}"
+
+[colors.cursor]
+text = "{{ .palette.base }}"
+cursor = "{{ .palette.accent }}"
+
+[colors.selection]
+text = "{{ .palette.text }}"
+background = "{{ .palette.edge }}"
+
+[colors.normal]
+black = "{{ .palette.raised }}"
+red = "{{ .palette.alert }}"
+green = "{{ .palette.accent }}"
+yellow = "{{ .palette.amber }}"
+blue = "{{ .palette.blue }}"
+magenta = "#C4A9F2"
+cyan = "#86CDD8"
+white = "{{ .palette.text }}"
+
+[colors.bright]
+black = "#6E8395"
+red = "#FFC1C1"
+green = "#A0E9D9"
+yellow = "#F9DCAD"
+blue = "#B8D9FA"
+magenta = "#DDC7FE"
+cyan = "#A6E5EE"
+white = "#F5F7FA"
+
+[terminal.shell]
+program = "/usr/bin/fish"

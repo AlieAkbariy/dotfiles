@@ -1,0 +1,61 @@
+general {
+    output_format = "i3bar"
+    colors = true
+    color_good = "{{ .palette.accent }}"
+    color_degraded = "{{ .palette.amber }}"
+    color_bad = "{{ .palette.alert }}"
+    interval = 3
+}
+
+order += "wireless _first_"
+order += "ethernet _first_"
+order += "volume master"
+order += "cpu_usage"
+order += "memory"
+order += "battery all"
+order += "tztime local"
+
+wireless _first_ {
+    format_up = "WIFI %quality"
+    format_down = ""
+}
+
+ethernet _first_ {
+    format_up = "LAN UP"
+    format_down = ""
+}
+
+volume master {
+    format = "VOL %volume"
+    format_muted = "MUTED"
+    device = "pulse"
+}
+
+cpu_usage {
+    format = "CPU %usage"
+    max_threshold = 85
+    degraded_threshold = 65
+}
+
+memory {
+    format = "RAM %used"
+    threshold_degraded = "15%"
+    format_degraded = "RAM %used"
+}
+
+battery all {
+    format = "%status %percentage"
+    format_down = ""
+    last_full_capacity = true
+    integer_battery_capacity = true
+    status_chr = "CHG"
+    status_bat = "BAT"
+    status_full = "AC"
+    status_unk = "BAT"
+    low_threshold = 15
+    threshold_type = "percentage"
+}
+
+tztime local {
+    format = "%a %d %b  %H:%M"
+}

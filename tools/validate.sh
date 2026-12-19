@@ -2,76 +2,48 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$repo"
+scratch="$(mktemp -d)"
+trap 'rm -rf -- "$scratch"' EXIT
+mkdir -p "$scratch/home"
+touch "$scratch/config.toml"
+chezmoi_cmd=(chezmoi --config "$scratch/config.toml" --source "$repo"
+    --destination "$scratch/home" --persistent-state "$scratch/state.boltdb")
 
-echo "== chezmoi managed =="
-chezmoi managed --source "$repo" >/dev/null
+printf '%s\n' 'Rendering chezmoi into a temporary home'
+"${chezmoi_cmd[@]}" apply --exclude=scripts
 
-echo "== chezmoi dry run =="
-chezmoi apply --dry-run --source "$repo" >/dev/null
-
-echo "== shell syntax =="
-find "$repo" -type f \( -name 'executable_*' -o -path '*/.chezmoiscripts/*.sh.tmpl' \) -print0 |
-  while IFS= read -r -d '' file; do
-    case "$file" in
-      *.tmpl)
-        rendered="$(mktemp)"
-        chezmoi execute-template --source "$repo" < "$file" > "$rendered"
-        bash -n "$rendered"
-        rm -f "$rendered"
-        ;;
-      *)
-        if head -n1 "$file" | grep -q '^#!/.*bash'; then
-          bash -n "$file"
-        fi
-        ;;
-    esac
-  done
-
-echo "== fish syntax =="
-find "$repo/dot_config/fish" -type f \( -name '*.fish' -o -name '*.fish.tmpl' \) -print0 |
-  while IFS= read -r -d '' file; do
-    if command -v fish >/dev/null; then
-      case "$file" in
-        *.tmpl)
-          rendered="$(mktemp)"
-          chezmoi execute-template --source "$repo" < "$file" > "$rendered"
-          fish -n "$rendered"
-          rm -f "$rendered"
-          ;;
-        *)
-          fish -n "$file"
-          ;;
-      esac
+printf '%s\n' 'Checking shell syntax'
+sh -n "$scratch/home/.xinitrc"
+for file in "$scratch/home/.config/i3/scripts/"* "$scratch/home/.local/bin/"* "$repo/tools/"*.sh; do
+    bash -n "$file"
+done
+for file in "$repo/.chezmoiscripts/"*.sh*; do
+    if [[ $file == *.tmpl ]]; then
+        "${chezmoi_cmd[@]}" execute-template < "$file" | bash -n
+    else
+        bash -n "$file"
     fi
-  done
-
-echo "== package names =="
-extract_array() {
-  local array_name="$1"
-  awk -v array_name="$array_name" '
-    $0 ~ "^" array_name "=\\(" { in_array=1; next }
-    /^\)/ && in_array { exit }
-    in_array && $1 !~ /^#/ && NF == 1 { print $1 }
-  ' "$repo/.chezmoiscripts/run_onchange_before_00-install-arch-packages.sh.tmpl"
-}
-
-extract_array official_packages |
-  while read -r package; do
-    pacman -Si "$package" >/dev/null
-  done
-
-extract_array aur_packages |
-  while read -r package; do
-    curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors --connect-timeout 10 --max-time 30 \
-      "https://aur.archlinux.org/rpc/v5/info?arg[]=$package" |
-      rg -q "\"Name\":\"$package\""
-  done
-
-echo "== secret scan =="
-if rg -n --glob '!tools/validate.sh' 'sshpass[[:space:]]+-p|49aZ|b7px|TgM7|dFHY|/home/ali|91\.107|65\.109' "$repo"; then
-  echo "Potential secret or machine-specific path found." >&2
-  exit 1
+done
+if command -v fish >/dev/null; then
+    while IFS= read -r -d '' file; do
+        fish --no-config -n "$file"
+    done < <(find "$scratch/home/.config/fish" -type f -name '*.fish' -print0)
 fi
 
-echo "ok"
+if command -v i3 >/dev/null; then
+    printf '%s\n' 'Checking the rendered i3 config'
+    i3 -C -c "$scratch/home/.config/i3/config"
+else
+    printf '%s\n' 'Skipping i3 parser check because i3 is unavailable'
+fi
+if command -v pacman >/dev/null; then
+    printf '%s\n' 'Checking Arch package names'
+    mapfile -t packages < <("$repo/tools/install-arch-packages.sh" --list)
+    pacman -Si "${packages[@]}" >/dev/null
+fi
+
+printf '%s\n' 'Checking for machine-specific values'
+if rg -n --glob '!tools/validate.sh' 'sshpass[[:space:]]+-p|49aZ|b7px|TgM7|dFHY|/home/ali|91\.107|65\.109' "$repo"; then
+    exit 1
+fi
+printf '%s\n' 'OK'

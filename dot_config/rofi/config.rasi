@@ -1,0 +1,11 @@
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    font: "JetBrains Mono 11";
+    display-drun: "Applications";
+    display-run: "Command";
+    display-window: "Windows";
+    drun-display-format: "{name}";
+}
+@theme "graphite"

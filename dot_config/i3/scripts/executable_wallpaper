@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pictures_dir="$(xdg-user-dir PICTURES)"
+if [[ -z $pictures_dir || $pictures_dir == "$HOME" ]]; then
+    pictures_dir="$HOME/Pictures"
+fi
+wall_dir="$pictures_dir/wallpapers"
+default_wall="$HOME/Pictures/wallpapers/codex-graphite-aurora.png"
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}"
+current="$cache_dir/current-wallpaper"
+
+case ${1:-restore} in
+    restore)
+        wallpaper="$current"
+        [[ -f $wallpaper ]] || wallpaper="$default_wall"
+        ;;
+    choose)
+        dirs=("$wall_dir")
+        if [[ $wall_dir != "$HOME/Pictures/wallpapers" ]]; then
+            dirs+=("$HOME/Pictures/wallpapers")
+        fi
+        mapfile -d '' -t images < <(
+            find "${dirs[@]}" -maxdepth 2 -type f \
+                \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+                -print0 2>/dev/null | sort -z
+        )
+        if (( ${#images[@]} == 0 )); then
+            notify-send -a i3 'No wallpapers found' "Add an image to $wall_dir"
+            exit 0
+        fi
+        labels=()
+        for image in "${images[@]}"; do
+            labels+=("${image#"$HOME"/}")
+        done
+        index="$(printf '%s\n' "${labels[@]}" | rofi -dmenu -i -no-custom -format i -p Wallpaper)" || exit 0
+        wallpaper="${images[index]}"
+        ;;
+    *)
+        printf '%s\n' 'Usage: wallpaper [restore|choose]' >&2
+        exit 2
+        ;;
+esac
+
+feh --no-fehbg --bg-fill -- "$wallpaper"
+if [[ $wallpaper != "$current" ]]; then
+    mkdir -p -- "$cache_dir"
+    ln -sfn -- "$wallpaper" "$current"
+fi

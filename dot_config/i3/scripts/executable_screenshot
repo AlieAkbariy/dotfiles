@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pictures_dir="$(xdg-user-dir PICTURES)"
+if [[ -z $pictures_dir || $pictures_dir == "$HOME" ]]; then
+    pictures_dir="$HOME/Pictures"
+fi
+save_dir="$pictures_dir/Screenshots"
+mkdir -p -- "$save_dir"
+
+case ${1:-area} in
+    area) exec flameshot gui --path "$save_dir" ;;
+    full) exec flameshot full --path "$save_dir" ;;
+    copy) exec flameshot gui --clipboard ;;
+    *) printf '%s\n' 'Usage: screenshot [area|full|copy]' >&2; exit 2 ;;
+esac

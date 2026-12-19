@@ -1,0 +1,38 @@
+[global]
+    monitor = 0
+    follow = mouse
+    width = (280, 380)
+    height = (0, 220)
+    origin = top-right
+    offset = (18, 50)
+    notification_limit = 4
+    gap_size = 8
+    padding = 12
+    horizontal_padding = 14
+    text_icon_padding = 10
+    frame_width = 1
+    frame_color = "{{ .palette.edge }}"
+    corner_radius = 8
+    font = Noto Sans 11
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    word_wrap = yes
+    ellipsize = end
+    icon_position = left
+    max_icon_size = 36
+
+[urgency_low]
+    background = "{{ .palette.panel }}"
+    foreground = "{{ .palette.muted }}"
+    timeout = 4
+
+[urgency_normal]
+    background = "{{ .palette.panel }}"
+    foreground = "{{ .palette.text }}"
+    timeout = 7
+
+[urgency_critical]
+    background = "{{ .palette.panel }}"
+    foreground = "{{ .palette.alert }}"
+    frame_color = "{{ .palette.alert }}"
+    timeout = 0

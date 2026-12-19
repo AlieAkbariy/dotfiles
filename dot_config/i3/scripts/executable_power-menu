@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+action="$(printf '%s\n' 'Lock' 'Suspend' 'Log out' 'Restart' 'Power off' |
+    rofi -dmenu -no-custom -p Session)" || exit 0
+
+case $action in
+    Lock) exec xset s activate ;;
+    Suspend) exec systemctl suspend ;;
+    'Log out'|'Restart'|'Power off')
+        printf '%s\n' 'Cancel' "$action" |
+            rofi -dmenu -no-custom -p 'Confirm' |
+            grep -Fxq -- "$action" || exit 0
+        ;;
+esac
+
+case $action in
+    'Log out') exec i3-msg exit ;;
+    Restart) exec systemctl reboot ;;
+    'Power off') exec systemctl poweroff ;;
+esac

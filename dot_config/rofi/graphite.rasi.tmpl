@@ -1,0 +1,38 @@
+* {
+    base: {{ .palette.base }};
+    panel: {{ .palette.panel }};
+    selected: {{ .palette.raised }};
+    edge: {{ .palette.edge }};
+    foreground: {{ .palette.text }};
+    muted: {{ .palette.muted }};
+    accent: {{ .palette.accent }};
+    background-color: transparent;
+    text-color: @foreground;
+}
+
+window {
+    location: north;
+    anchor: north;
+    y-offset: 52px;
+    width: 30em;
+    padding: 18px;
+    background-color: @base;
+    border: 1px;
+    border-color: @edge;
+    border-radius: 12px;
+}
+mainbox { spacing: 12px; }
+inputbar {
+    children: [ prompt, entry ];
+    padding: 12px;
+    spacing: 10px;
+    background-color: @panel;
+    border-radius: 7px;
+}
+prompt { text-color: @accent; }
+entry { placeholder: "Search"; placeholder-color: @muted; }
+listview { lines: 7; spacing: 3px; fixed-height: false; scrollbar: false; }
+element { padding: 10px 12px; spacing: 10px; border-radius: 7px; }
+element selected { background-color: @selected; text-color: @accent; }
+element-icon { size: 22px; background-color: inherit; }
+element-text { vertical-align: 0.5; text-color: inherit; background-color: inherit; }

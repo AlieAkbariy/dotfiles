@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -u
+
+config_dir=${XDG_CONFIG_HOME:-$HOME/.config}
+script_dir="$(dirname -- "$0")"
+
+# Refresh activation services after leaving a Wayland session.
+systemctl --user unset-environment WAYLAND_DISPLAY GDK_BACKEND QT_QPA_PLATFORM
+activation=(DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE QT_QPA_PLATFORMTHEME)
+[[ -z ${XAUTHORITY:-} ]] || activation+=(XAUTHORITY)
+dbus-update-activation-environment --systemd "${activation[@]}" WAYLAND_DISPLAY=
+systemctl --user try-restart xdg-desktop-portal-gtk.service xdg-desktop-portal.service
+
+setxkbmap -layout us,ir -option '' -option grp:alt_shift_toggle
+xset r rate 250 45
+numlockx on
+
+# Set touchpad properties only on XInput devices that expose libinput options.
+while IFS= read -r device; do
+    properties="$(LC_ALL=C xinput list-props "$device" 2>/dev/null)" || continue
+    if [[ $properties == *'libinput Tapping Enabled ('* ]]; then
+        xinput set-prop "$device" 'libinput Tapping Enabled' 1
+        xinput set-prop "$device" 'libinput Natural Scrolling Enabled' 1
+    fi
+    if [[ $properties == *'libinput Disable While Typing Enabled ('* ]]; then
+        xinput set-prop "$device" 'libinput Disable While Typing Enabled' 1
+    fi
+    if [[ $properties == *'libinput Tapping Drag Lock Enabled ('* ]]; then
+        xinput set-prop "$device" 'libinput Tapping Drag Lock Enabled' 1
+    fi
+done < <(LC_ALL=C xinput list --short | sed -nE 's/.*id=([0-9]+).*slave[[:space:]]+pointer.*/\1/p')
+
+# Apply optional host-specific output or input settings before the wallpaper.
+if [[ -x "$config_dir/i3/local-session" ]]; then
+    "$config_dir/i3/local-session"
+fi
+
+"$script_dir/wallpaper" restore
+xset s 600 0
+xset +dpms
+xset dpms 0 0 900
+
+gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+xsettingsd &
+picom --config "$config_dir/picom/picom.conf" &
+dunst &
+xss-lock --transfer-sleep-lock -- i3lock --nofork --color=10161d &
+/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
+copyq &
+nm-applet &
+blueman-applet &
+"$HOME/.local/bin/start-ssh-agent.sh" &
