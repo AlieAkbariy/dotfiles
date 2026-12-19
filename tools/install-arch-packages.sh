@@ -11,7 +11,7 @@ desktop_packages=(
   noto-fonts noto-fonts-emoji ttf-jetbrains-mono ttf-jetbrains-mono-nerd
   networkmanager network-manager-applet bluez bluez-utils blueman
   pipewire pipewire-pulse wireplumber playerctl pavucontrol brightnessctl
-  dolphin kio-fuse breeze firefox openssh
+  yazi breeze firefox openssh
 )
 
 developer_packages=(

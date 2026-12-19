@@ -2,13 +2,12 @@
 
 An X11 desktop managed with chezmoi. i3 handles tiling, i3bar keeps workspaces
 and system metrics visible at the top, and Picom, Rofi, Dunst, and Alacritty share a
-graphite palette with a muted teal accent. The session includes Fish, Dolphin,
+graphite palette with a muted teal accent. The session includes Fish, Yazi,
 NetworkManager, Bluetooth, clipboard history, screenshots, and lock-on-idle
 and suspend. JetBrains Mono is the UI font, with Papirus app icons
 and Nerd Font glyphs on the top bar.
 
-The top bar shows network, volume, CPU usage and temperature, memory usage and free disk
-space, Docker status, battery, and the local date and time.
+The icon-only top bar shows system status. Middle-click the bar for network, volume, CPU temperature and usage, memory, disk space, Docker, battery, and the clock.
 Temperature and battery display when the system exposes those readings.
 
 ## Install on Arch
@@ -33,7 +32,7 @@ setup and [migration](docs/MIGRATION.md) for switching an existing desktop.
 | Super+Enter | Terminal |
 | Super+D / Super+Space / right-click the top bar | Applications |
 | Super+grave | Find an open window |
-| Super+E | Files |
+| Super+E | Yazi file manager |
 | Super+Q | Close window |
 | Super+arrows | Focus; add Shift to move, Ctrl to resize |
 | Super+R | Resize mode, Escape to return |

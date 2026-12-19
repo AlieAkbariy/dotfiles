@@ -48,3 +48,11 @@ once with `docker compose create` from each project. After that,
 required health checks.
 
 Initialize your Node version separately if you use fnm.
+
+## Workstation apps
+
+The chezmoi bootstrap installs Yazi, DBeaver, Telegram Desktop, Microsoft VS
+Code, MongoDB Compass, and Postman using Paru. The official ChatGPT desktop
+app uses the [signed OpenAI Arch installer](https://learn.chatgpt.com/docs/linux/linux-app#install-on-arch-linux).
+To rerun this part, use `./tools/install-workstation-apps.sh` from the source
+checkout.
