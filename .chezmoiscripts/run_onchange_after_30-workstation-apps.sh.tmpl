@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-# Installer {{ include "tools/install-workstation-apps.sh" | sha256sum }}
-# Compass {{ include "tools/packages/mongodb-compass/PKGBUILD" | sha256sum }}
-exec bash {{ joinPath .chezmoi.sourceDir "tools/install-workstation-apps.sh" | quote }}

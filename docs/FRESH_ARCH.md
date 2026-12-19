@@ -51,9 +51,16 @@ Initialize your Node version separately if you use fnm.
 
 ## Workstation apps
 
-The chezmoi bootstrap installs Yazi, DBeaver, Telegram Desktop, Microsoft VS
-Code, MongoDB Compass, and Postman using Paru. Compass uses MongoDB’s
-prebuilt x86-64 package and its published release checksum. The official ChatGPT desktop
-app uses the [signed OpenAI Arch installer](https://learn.chatgpt.com/docs/linux/linux-app#install-on-arch-linux).
-To rerun this part, use `./tools/install-workstation-apps.sh` from the source
-checkout.
+The desktop bootstrap includes Yazi. Install the rest of the workstation
+apps on a machine where you want them by running this from the chezmoi source
+checkout:
+
+```bash
+cd "$(chezmoi source-path)"
+./tools/install-workstation-apps.sh
+```
+
+The installer uses Paru for DBeaver, Telegram Desktop, Microsoft VS Code,
+Postman, and MongoDB Compass. Compass uses MongoDB’s prebuilt x86-64 package
+and its published release checksum. The ChatGPT desktop app uses the
+[signed OpenAI Arch installer](https://learn.chatgpt.com/docs/linux/linux-app#install-on-arch-linux).
