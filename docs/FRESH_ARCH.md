@@ -29,6 +29,22 @@ cd "$(chezmoi source-path)"
 ./tools/install-arch-packages.sh --dev
 ```
 
-That adds Docker, DBeaver, fnm, and the CLI tools. Enable Docker and initialize
-your Node version separately if you use them. Choose your browser, editor, and
-any AUR apps independently.
+That adds Docker, DBeaver, fnm, and the CLI tools. Docker starts on demand.
+
+```bash
+~/.local/bin/docker-up
+~/.local/bin/docker-down
+```
+
+These commands use the system Docker socket. With sudo, Docker can be started
+without enabling it at boot. Your user needs access to the local Docker
+socket to work with containers. On an existing machine, run `docker-down`
+once to turn off Docker startup.
+
+To bring your projects to another machine, copy their Compose files, local
+environment files, and any required data privately. Create the containers
+once with `docker compose create` from each project. After that,
+`docker-up` starts existing containers in their recorded dependency order and waits for
+required health checks.
+
+Initialize your Node version separately if you use fnm.

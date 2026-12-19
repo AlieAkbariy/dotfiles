@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+engine=(env -u DOCKER_CONTEXT -u DOCKER_HOST docker --host unix:///run/docker.sock)
+if systemctl is-active --quiet docker.service; then
+    running="$("${engine[@]}" container ls --quiet)"
+    if [[ -n $running ]]; then
+        mapfile -t containers <<< "$running"
+        "${engine[@]}" container stop "${containers[@]}"
+    fi
+fi
+sudo systemctl disable --now docker.service docker.socket

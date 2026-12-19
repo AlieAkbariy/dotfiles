@@ -8,7 +8,7 @@ desktop_packages=(
   flameshot copyq alacritty fish
   xsettingsd polkit-gnome xdg-desktop-portal-gtk xdg-utils xdg-user-dirs
   gsettings-desktop-schemas adw-gtk-theme papirus-icon-theme qt6ct
-  noto-fonts noto-fonts-emoji ttf-jetbrains-mono ttf-firacode-nerd
+  noto-fonts noto-fonts-emoji ttf-jetbrains-mono ttf-jetbrains-mono-nerd
   networkmanager network-manager-applet bluez bluez-utils blueman
   pipewire pipewire-pulse wireplumber playerctl pavucontrol brightnessctl
   dolphin kio-fuse breeze firefox openssh
@@ -17,7 +17,7 @@ desktop_packages=(
 developer_packages=(
   base-devel eza bat zoxide ripgrep fd fzf btop fastfetch lazygit dust duf fnm
   dbeaver docker docker-compose docker-buildx pacman-contrib reflector
-  rsync sshfs pass proxychains-ng curl wget unzip zip man-db man-pages less
+  rsync sshfs pass proxychains-ng curl wget python unzip zip man-db man-pages less
 )
 
 mode=${1:-desktop}

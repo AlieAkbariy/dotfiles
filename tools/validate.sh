@@ -15,7 +15,13 @@ printf '%s\n' 'Rendering chezmoi into a temporary home'
 printf '%s\n' 'Checking shell syntax'
 sh -n "$scratch/home/.xinitrc"
 for file in "$scratch/home/.config/i3/scripts/"* "$scratch/home/.local/bin/"* "$repo/tools/"*.sh; do
-    bash -n "$file"
+    if [[ $(head -n1 "$file") == '#!/usr/bin/env python3' ]]; then
+        if command -v python3 >/dev/null; then
+            python3 -c 'import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_text())' "$file"
+        fi
+    else
+        bash -n "$file"
+    fi
 done
 for file in "$repo/.chezmoiscripts/"*.sh*; do
     if [[ $file == *.tmpl ]]; then

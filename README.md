@@ -4,7 +4,12 @@ An X11 desktop managed with chezmoi. i3 handles tiling, i3bar keeps workspaces
 and system metrics visible at the top, and Picom, Rofi, Dunst, and Alacritty share a
 graphite palette with a muted teal accent. The session includes Fish, Dolphin,
 NetworkManager, Bluetooth, clipboard history, screenshots, and lock-on-idle
-and suspend.
+and suspend. JetBrains Mono is the UI font, with Papirus app icons
+and Nerd Font glyphs on the top bar.
+
+The top bar shows network, volume, CPU usage and temperature, memory usage and free disk
+space, Docker status, battery, and the local date and time.
+Temperature and battery display when the system exposes those readings.
 
 ## Install on Arch
 
@@ -46,6 +51,21 @@ setup and [migration](docs/MIGRATION.md) for switching an existing desktop.
 The session uses Xorg's detected display modes. An executable
 `~/.config/i3/local-session` can set per-host display placement, refresh
 rates, or input properties before the wallpaper and desktop services start.
+
+Workspaces **1, 3, 7, and 8** are for code. New windows for matching apps are
+routed to **2 Browser**, **4 Postman**, **5 Telegram**, **6 Files**,
+**9 Database**, and **10 VPN**.
+
+## Docker on demand
+
+Run `docker-up` to start the local Docker Engine and your existing Compose
+projects and standalone containers. Run `docker-down` to stop the containers,
+daemon, and activation socket and disable Docker at boot. The commands are
+managed by chezmoi in `~/.local/bin`. Applying the dotfiles also disables
+Docker service and socket startup when they were enabled.
+
+Run `docker-prune-images` to remove dangling images. Add `--all` to review
+and remove every image unused by an existing container.
 
 ## Maintain
 

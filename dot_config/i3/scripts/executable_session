@@ -41,6 +41,9 @@ xset +dpms
 xset dpms 0 0 900
 
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+gsettings set org.gnome.desktop.interface font-name 'JetBrains Mono 10'
+gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrains Mono 11'
+gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark'
 xsettingsd &
 picom --config "$config_dir/picom/picom.conf" &
 dunst &

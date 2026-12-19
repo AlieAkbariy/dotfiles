@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+engine=(env -u DOCKER_CONTEXT -u DOCKER_HOST docker --host unix:///run/docker.sock)
+case ${1:-} in
+    '') options=(--force) ;;
+    --all) options=(--all) ;;
+    *) printf '%s\n' 'Usage: docker-prune-images [--all]' >&2; exit 2 ;;
+esac
+
+if ! systemctl is-active --quiet docker.service; then
+    services=(docker.service)
+    for unit in docker.socket containerd.service; do
+        if ! systemctl is-active --quiet "$unit"; then
+            services+=("$unit")
+        fi
+    done
+    sudo systemctl start docker.service
+    trap 'sudo systemctl stop "${services[@]}" || exit 1' EXIT
+fi
+
+"${engine[@]}" image prune "${options[@]}"

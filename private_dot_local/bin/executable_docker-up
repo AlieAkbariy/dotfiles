@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Start existing containers on the local system Docker Engine."""
+
+import json
+import os
+import subprocess
+import sys
+import time
+
+
+ENGINE = ["docker", "--host", "unix:///run/docker.sock"]
+
+
+def docker(*args, capture=False):
+    return subprocess.run(
+        [*ENGINE, *args], check=True, text=True, capture_output=capture
+    ).stdout
+
+
+def labels(container):
+    return container["Config"].get("Labels") or {}
+
+
+def wait_for(container_id, condition):
+    if condition == "service_started":
+        return
+
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
+        state = json.loads(docker("inspect", "--format", "{{json .State}}", container_id, capture=True))
+        if condition == "service_healthy" and state.get("Health", {}).get("Status") == "healthy":
+            return
+        if condition == "service_completed_successfully" and state["Status"] == "exited":
+            if state["ExitCode"] == 0:
+                return
+            break
+        time.sleep(1)
+    raise RuntimeError(f"{container_id[:12]} did not reach {condition}")
+
+
+def main():
+    # A remote context must never receive this workstation-wide operation.
+    os.environ.pop("DOCKER_CONTEXT", None)
+    os.environ.pop("DOCKER_HOST", None)
+    if subprocess.run(["systemctl", "is-active", "--quiet", "docker.service"]).returncode:
+        subprocess.run(["sudo", "systemctl", "start", "docker.service"], check=True)
+
+    ids = docker("container", "ls", "--all", "--quiet", capture=True).split()
+    if not ids:
+        print("No local Docker containers have been created yet.")
+        return
+
+    containers = json.loads(docker("container", "inspect", *ids, capture=True))
+    services = {}
+    for container in containers:
+        metadata = labels(container)
+        project = metadata.get("com.docker.compose.project")
+        service = metadata.get("com.docker.compose.service")
+        if project and service:
+            services.setdefault((project, service), []).append(container)
+
+    started = set()
+    starting = set()
+
+    def start(container):
+        container_id = container["Id"]
+        if container_id in started:
+            return
+        if container_id in starting:
+            raise RuntimeError(f"Circular dependency for {container['Name']}")
+        starting.add(container_id)
+        metadata = labels(container)
+        project = metadata.get("com.docker.compose.project")
+        dependencies = metadata.get("com.docker.compose.depends_on", "")
+        for dependency in filter(None, dependencies.split(",")):
+            service, _, options = dependency.partition(":")
+            condition = options.partition(":")[0] or "service_started"
+            matches = services.get((project, service), ())
+            if not matches:
+                raise RuntimeError(f"{container['Name']} depends on a missing service: {service}")
+            for target in matches:
+                if condition != "service_completed_successfully":
+                    start(target)
+                wait_for(target["Id"], condition)
+
+        if container["State"]["Status"] == "paused":
+            docker("container", "unpause", container["Name"].lstrip("/"))
+        elif not container["State"]["Running"]:
+            docker("container", "start", container["Name"].lstrip("/"))
+        starting.remove(container_id)
+        started.add(container_id)
+
+    for container in reversed(containers):
+        if labels(container).get("com.docker.compose.oneoff", "").lower() != "true":
+            start(container)
+    docker("container", "ls", "--format", "table {{.Names}}\t{{.Status}}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        print(error.stderr or f"Docker startup stopped (exit {error.returncode}).", file=sys.stderr)
+        sys.exit(error.returncode)
+    except (OSError, RuntimeError) as error:
+        print(f"docker-up: {error}", file=sys.stderr)
+        sys.exit(1)

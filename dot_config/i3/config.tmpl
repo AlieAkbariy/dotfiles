@@ -72,16 +72,24 @@ mode "resize" {
 }
 
 # Stable workspace numbers with room to rename workspaces on the fly.
-set $ws1 "1: Shell"
-set $ws2 "2: Code"
-set $ws3 "3: Web"
-set $ws4 "4: Files"
-set $ws5 "5: Chat"
-set $ws6 "6"
-set $ws7 "7"
-set $ws8 "8"
-set $ws9 "9"
-set $ws10 "10"
+set $ws1 "1:  Code"
+set $ws2 "2:  Browser"
+set $ws3 "3:  Code"
+set $ws4 "4:  Postman"
+set $ws5 "5:  Telegram"
+set $ws6 "6:  Files"
+set $ws7 "7:  Code"
+set $ws8 "8:  Code"
+set $ws9 "9:  Database"
+set $ws10 "10:  VPN"
+
+assign [class="(?i)^(firefox|firefox-esr|navigator|google-chrome(-stable)?|chromium(-browser)?|brave-browser|vivaldi(-stable)?|microsoft-edge(-stable)?|zen|zen-beta)$" window_type="normal"] $ws2
+assign [class="(?i)^(postman|com[.]getpostman[.]postman)$" window_type="normal"] $ws4
+assign [class="(?i)^(telegramdesktop|org[.]telegram[.]desktop|telegram-desktop|64gram)$" window_type="normal"] $ws5
+assign [class="(?i)^(dolphin|org[.]kde[.]dolphin|thunar|org[.]xfce[.]thunar|nautilus|org[.]gnome[.]nautilus|pcmanfm)$" window_type="normal"] $ws6
+assign [class="(?i)^(dbeaver|dbeaver-ce|io[.]dbeaver[.]dbeaverce|datagrip|jetbrains-datagrip|pgadmin4|redisinsight)$" window_type="normal"] $ws9
+assign [class="(?i)^(v2rayn|hiddify|clash-verge|flclash|wireguard-ui)$" window_type="normal"] $ws10
+
 {{ range $number := untilStep 1 11 1 -}}
 {{ $key := mod $number 10 -}}
 bindsym $mod+{{ $key }} workspace number $ws{{ $number }}
@@ -111,14 +119,13 @@ for_window [window_type="dialog"] floating enable
 for_window [class="^(Pavucontrol|Blueman-manager|Nm-connection-editor|CopyQ)$"] floating enable
 
 bar {
-    font pango:JetBrains Mono 10
+    font pango:JetBrainsMono Nerd Font 10
     status_command i3status
     position top
     bindsym --release button3 exec --no-startup-id rofi -show drun
-    height 32
     tray_padding 5
-    padding 0 8px
-    separator_symbol "  /  "
+    padding 4px 8px
+    separator_symbol "  ·  "
     workspace_min_width 42
 
     colors {
