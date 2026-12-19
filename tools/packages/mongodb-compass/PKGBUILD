@@ -1,0 +1,22 @@
+pkgname=mongodb-compass-bin
+pkgver=1.53.4
+pkgrel=1
+pkgdesc='MongoDB Compass from the upstream Linux binary release'
+arch=('x86_64')
+url='https://www.mongodb.com/products/tools/compass'
+license=('SSPL-1.0')
+depends=('alsa-lib' 'at-spi2-core' 'gtk3' 'libnotify' 'libsecret' 'libxss' 'libxtst' 'nss' 'util-linux-libs' 'xdg-utils')
+provides=('mongodb-compass')
+conflicts=('mongodb-compass')
+options=('!strip')
+archive="mongodb-compass_${pkgver}_amd64.deb"
+source=("https://downloads.mongodb.com/compass/$archive")
+# Digest published on the mongodb-js/compass release asset.
+sha256sums=('df78df5a30ac37512877036b1bf27a9f2e4bf58dea4f117304e9ae4be605552e')
+noextract=("$archive")
+
+package() {
+    local payload
+    payload="$(bsdtar -tf "$srcdir/$archive" | grep -E '^data[.]tar[.](xz|zst|gz)$')"
+    bsdtar -xOf "$srcdir/$archive" "$payload" | bsdtar -xpf - -C "$pkgdir"
+}

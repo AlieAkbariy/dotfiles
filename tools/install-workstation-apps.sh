@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_packages=(yazi dbeaver telegram-desktop)
-aur_packages=(visual-studio-code-bin mongodb-compass postman-bin)
+aur_packages=(visual-studio-code-bin postman-bin)
 
 if [[ ${1:-} == --list-aur ]]; then
     printf '%s\n' "${aur_packages[@]}"
@@ -18,9 +18,11 @@ install_apps() (
         cd "$build_dir/paru-bin"
         makepkg -si --needed
     fi
-    local packages=("${repo_packages[@]}" "${aur_packages[@]}")
-    if ! pacman -Q "${packages[@]}" >/dev/null 2>&1; then
-        paru -Syu --needed "${packages[@]}"
+    if ! pacman -Q "${repo_packages[@]}" >/dev/null 2>&1; then
+        paru --repo -Syu --needed "${repo_packages[@]}"
+    fi
+    if ! pacman -Q "${aur_packages[@]}" >/dev/null 2>&1; then
+        paru -S --needed "${aur_packages[@]}"
     fi
 )
 
@@ -38,3 +40,12 @@ install_chatgpt() (
 
 install_apps
 install_chatgpt
+
+if ! grep -Fxq mongodb-compass-bin <<< "$(pacman -Qq)"; then
+    repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    build_dir="$(mktemp -d "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/compass-build.XXXXXXXX")"
+    cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/compass-package"
+    mkdir -p "$cache_dir"
+    cp "$repo/tools/packages/mongodb-compass/PKGBUILD" "$build_dir/PKGBUILD"
+    SRCDEST="$cache_dir" paru -Bi "$build_dir"
+fi
