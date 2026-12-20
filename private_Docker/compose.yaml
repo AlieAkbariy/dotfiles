@@ -8,8 +8,8 @@ services:
     environment:
       MYSQL_DATABASE: dev
       MYSQL_USER: dev
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run dev-up to create .env}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run dev-up to create .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-dev}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
     volumes:
       - mysql:/var/lib/mysql
 
@@ -20,7 +20,7 @@ services:
     environment:
       POSTGRES_DB: dev
       POSTGRES_USER: dev
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run dev-up to create .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev}
     volumes:
       - postgres:/var/lib/postgresql
 
@@ -31,7 +31,7 @@ services:
     ports: ["127.0.0.1:5672:5672", "127.0.0.1:15672:15672"]
     environment:
       RABBITMQ_DEFAULT_USER: dev
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Run dev-up to create .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-dev}
     volumes:
       - rabbitmq:/var/lib/rabbitmq
 
@@ -39,7 +39,7 @@ services:
     image: redis:8-alpine
     restart: "no"
     ports: ["127.0.0.1:6379:6379"]
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Run dev-up to create .env}"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-dev}"]
     volumes:
       - redis:/data
 
@@ -52,8 +52,8 @@ services:
       RUSTFS_ADDRESS: ":9000"
       RUSTFS_CONSOLE_ADDRESS: ":9001"
       RUSTFS_CONSOLE_ENABLE: "true"
-      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?Run dev-up to create .env}
-      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?Run dev-up to create .env}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-DEV}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-dev12345}
     volumes:
       - rustfs:/data
 

@@ -4,7 +4,11 @@ set -euo pipefail
 action=${1:-}
 case "$action" in
     up|stop|ps|logs) shift ;;
-    *) printf '%s\n' 'Usage: dev-docker {up|stop|ps|logs} [mysql|postgres|rabbitmq|redis|rustfs ...]' >&2; exit 2 ;;
+    simple-credentials)
+        if [[ $# != 1 ]]; then exit 2; fi
+        shift
+        ;;
+    *) printf '%s\n' 'Usage: dev-docker {up|stop|ps|logs} [SERVICE ...] or dev-docker simple-credentials' >&2; exit 2 ;;
 esac
 for service in "$@"; do
     case "$service" in
@@ -14,40 +18,17 @@ for service in "$@"; do
 done
 
 project="$HOME/Docker"
-credentials="$project/.env"
 if ! command -v docker >/dev/null; then
     printf '%s\n' 'Install Docker and Compose with: sudo pacman -S --needed docker docker-compose' >&2
     exit 1
 fi
 
 if ! systemctl is-active --quiet docker.service; then
-    if [[ $action != up ]]; then
+    if [[ $action != up && $action != simple-credentials ]]; then
         printf '%s\n' 'Docker is stopped.'
         exit 0
     fi
     sudo systemctl start docker.service
-fi
-
-if [[ $action == up && ! -f $credentials ]]; then
-    (
-        umask 077
-        flock -x 9
-        if [[ ! -f $credentials ]]; then
-            temporary="$(mktemp "$project/.env.XXXXXXXX")"
-            trap 'if [[ -e $temporary ]]; then unlink -- "$temporary"; fi' EXIT
-            for name in MYSQL_PASSWORD MYSQL_ROOT_PASSWORD POSTGRES_PASSWORD RABBITMQ_PASSWORD REDIS_PASSWORD RUSTFS_SECRET_KEY; do
-                password="$(openssl rand -hex 24)"
-                printf '%s=%s\n' "$name" "$password"
-            done > "$temporary"
-            access_key="$(openssl rand -hex 12)"
-            printf 'RUSTFS_ACCESS_KEY=%s\n' "$access_key" >> "$temporary"
-            mv -- "$temporary" "$credentials"
-        fi
-    ) 9>"$project/.env.lock"
-fi
-if [[ ! -f $credentials ]]; then
-    printf '%s\n' 'Start a service with dev-up to initialize this project.'
-    exit 0
 fi
 
 unset DOCKER_CONTEXT DOCKER_HOST
@@ -55,9 +36,12 @@ engine=(docker --host unix:///run/docker.sock)
 if [[ ! -w /run/docker.sock ]]; then
     engine=(sudo "${engine[@]}")
 fi
+if [[ $action == simple-credentials ]]; then
+    exec "$HOME/.local/bin/dev-docker-local-credentials" "${engine[@]}"
+fi
 options=()
 case "$action" in
     up) options=(-d) ;;
     logs) options=(-f) ;;
 esac
-exec "${engine[@]}" compose --project-directory "$project" --env-file "$credentials" -f "$project/compose.yaml" "$action" "${options[@]}" "$@"
+exec "${engine[@]}" compose --project-directory "$project" -f "$project/compose.yaml" "$action" "${options[@]}" "$@"

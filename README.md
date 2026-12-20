@@ -82,9 +82,12 @@ service names are `postgres`, `rabbitmq`, `redis`, and `rustfs`. Run
 `dev-up` to start all five, `dev-down` to stop them, `dev-ps` for status,
 or `dev-logs SERVICE` to follow logs. All ports bind to localhost.
 
-The first start generates local credentials in `~/Docker/.env`. Named
-volumes keep service data after stopping. The Compose project has restart
-policies disabled.
+Local defaults are `dev` / `dev` for MySQL, PostgreSQL, and RabbitMQ,
+`root` / `root` for MySQL administration, password `dev` for Redis, and
+`DEV` / `dev12345` for RustFS. A local `~/Docker/.env` can override them.
+If the stack was initialized with the old generated credentials, run
+`dev-docker simple-credentials` once to change the existing logins.
+Named volumes keep service data after stopping. Automatic restart is disabled.
 
 ## Docker on demand
 
