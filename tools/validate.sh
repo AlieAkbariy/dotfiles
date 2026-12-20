@@ -49,7 +49,8 @@ if command -v pacman >/dev/null; then
 fi
 
 printf '%s\n' 'Checking for machine-specific values'
-if rg -n --glob '!tools/validate.sh' 'sshpass[[:space:]]+-p|49aZ|b7px|TgM7|dFHY|/home/ali|91\.107|65\.109' "$repo"; then
+if (cd "$repo" && rg -q --glob '!tools/validate.sh' 'sshpass[[:space:]]+-p|49aZ|b7px|TgM7|dFHY|/home/ali|91\.107|65\.109' .); then
+    printf '%s\n' 'Found a machine-specific value in the dotfiles.' >&2
     exit 1
 fi
 printf '%s\n' 'OK'
