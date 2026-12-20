@@ -81,8 +81,9 @@ service names are `postgres`, `rabbitmq`, `redis`, and `rustfs`. Run
 or `dev-logs SERVICE` to follow logs. All ports bind to localhost.
 
 Local defaults are `dev` / `dev` for MySQL, PostgreSQL, and RabbitMQ,
-`root` / `root` for MySQL administration, password `dev` for Redis, and
-`DEV` / `dev12345` for RustFS. A local `~/Docker/.env` can override them.
+`root` / `root` for MySQL administration, and `DEV` / `dev12345` for RustFS.
+Redis accepts connections on `127.0.0.1:6379` without a password. A local
+`~/Docker/.env` can override the other services’ credentials.
 If the stack was initialized with the old generated credentials, run
 `dev-docker simple-credentials` once to change the existing logins.
 Named volumes keep service data after stopping. Automatic restart is disabled.
