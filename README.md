@@ -44,14 +44,12 @@ setup and [migration](docs/MIGRATION.md) for switching an existing desktop.
 | Super+V / Super+T | Clipboard history / choose wallpaper |
 | Print | Save the full screen to the Pictures/Screenshots folder |
 | Super+Print | Copy the full screen to the clipboard |
-| Ctrl+X | Select and save a region |
-| Super+Ctrl+X | Select and copy a region |
+| Alt+X | Select and save a region |
+| Super+Alt+X | Select and copy a region |
 | Alt+Shift | Toggle US and Persian layouts |
 | Super+L | Lock |
 | Super+Shift+E | Session menu |
 | Super+Shift+C / Super+Shift+R | Reload / restart i3 |
-
-Ctrl+X is a global i3 binding, so apps no longer receive it as Cut.
 
 The session uses Xorg's detected display modes. An executable
 `~/.config/i3/local-session` can set per-host display placement, refresh
