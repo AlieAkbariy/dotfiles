@@ -1,0 +1,17 @@
+{{- $app := joinPath .chezmoi.homeDir "Apps/v2rayN" -}}
+{{- if not (stat (joinPath $app "v2rayN")) -}}
+{{- $app = joinPath .chezmoi.homeDir "apps/v2rayN" -}}
+{{- end -}}
+[Desktop Entry]
+Type=Application
+Name=v2rayN
+Exec="{{ $app }}/v2rayN"
+TryExec={{ $app }}/v2rayN
+Path={{ $app }}
+{{- if stat (joinPath $app "v2rayN.png") }}
+Icon={{ $app }}/v2rayN.png
+{{- else }}
+Icon=network-vpn
+{{- end }}
+Terminal=false
+Categories=Network;

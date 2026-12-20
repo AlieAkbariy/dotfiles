@@ -1,16 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-pictures_dir="$(xdg-user-dir PICTURES)"
-if [[ -z $pictures_dir || $pictures_dir == "$HOME" ]]; then
-    pictures_dir="$HOME/Pictures"
-fi
-save_dir="$pictures_dir/Screenshots"
-mkdir -p -- "$save_dir"
-
-case ${1:-area} in
-    area) exec flameshot gui --path "$save_dir" ;;
-    full) exec flameshot full --path "$save_dir" ;;
-    copy) exec flameshot gui --clipboard ;;
-    *) printf '%s\n' 'Usage: screenshot [area|full|copy]' >&2; exit 2 ;;
+mode=${1:-area}
+selection=()
+case $mode in
+    full|full-copy) ;;
+    area|area-copy) selection=(--select) ;;
+    *) printf '%s\n' 'Usage: screenshot [full|full-copy|area|area-copy]' >&2; exit 2 ;;
 esac
+
+if [[ $mode == *-copy ]]; then
+    output="$(mktemp --suffix=.png)"
+else
+    pictures_dir="$(xdg-user-dir PICTURES 2>/dev/null || true)"
+    if [[ -z $pictures_dir || $pictures_dir == "$HOME" ]]; then
+        pictures_dir="$HOME/Pictures"
+    fi
+    save_dir="$pictures_dir/Screenshots"
+    mkdir -p -- "$save_dir"
+    output="$(mktemp "$save_dir/Screenshot-$(date +%Y-%m-%d_%H-%M-%S)-XXXXXX.png")"
+fi
+
+trap 'unlink -- "$output"' EXIT
+trap 'exit 1' HUP INT TERM
+
+if ! maim --format png "${selection[@]}" "$output"; then
+    exit 0
+fi
+
+if [[ $mode == *-copy ]]; then
+    copyq --start-server copy image/png - < "$output"
+else
+    trap - EXIT HUP INT TERM
+    notify-send "Screenshot saved" "$output"
+fi

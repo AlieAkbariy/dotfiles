@@ -5,7 +5,7 @@ desktop_packages=(
   xorg-server xorg-xinit xf86-input-libinput xorg-xrandr xorg-setxkbmap
   xorg-xinput xorg-xset numlockx
   i3-wm i3status i3lock xss-lock picom rofi dunst libnotify feh
-  flameshot copyq alacritty fish
+  flameshot maim copyq alacritty fish
   xsettingsd polkit-gnome xdg-desktop-portal-gtk xdg-utils xdg-user-dirs
   gsettings-desktop-schemas adw-gtk-theme papirus-icon-theme qt6ct
   noto-fonts noto-fonts-emoji ttf-jetbrains-mono ttf-jetbrains-mono-nerd

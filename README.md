@@ -42,11 +42,16 @@ setup and [migration](docs/MIGRATION.md) for switching an existing desktop.
 | Super+1–0 | Switch workspace; add Shift to move and follow, Ctrl to move only |
 | Super+Tab / Super+Shift+Tab | Show / send window to scratchpad |
 | Super+V / Super+T | Clipboard history / choose wallpaper |
-| Print / Shift+Print / Ctrl+Print | Select and annotate / save full screen / select and copy |
+| Print | Save the full screen to the Pictures/Screenshots folder |
+| Super+Print | Copy the full screen to the clipboard |
+| Ctrl+X | Select and save a region |
+| Super+Ctrl+X | Select and copy a region |
 | Alt+Shift | Toggle US and Persian layouts |
 | Super+L | Lock |
 | Super+Shift+E | Session menu |
 | Super+Shift+C / Super+Shift+R | Reload / restart i3 |
+
+Ctrl+X is a global i3 binding, so apps no longer receive it as Cut.
 
 The session uses Xorg's detected display modes. An executable
 `~/.config/i3/local-session` can set per-host display placement, refresh
@@ -55,6 +60,12 @@ rates, or input properties before the wallpaper and desktop services start.
 Workspaces **1, 3, 7, and 8** are for code. New windows for matching apps are
 routed to **2 Browser**, **4 Postman**, **5 Telegram**, **6 Files**,
 **9 Database**, and **10 VPN**.
+
+## Persian fonts
+
+The bundled Vazirmatn NL font is the system fallback for Persian text and
+the default proportional font for Arabic-script text in Firefox. JetBrains
+Mono and the Nerd Font remain available for UI text and workspace icons.
 
 ## Fish and SSH
 

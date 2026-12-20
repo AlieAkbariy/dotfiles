@@ -11,9 +11,8 @@
 }
 
 window {
-    location: north;
-    anchor: north;
-    y-offset: 52px;
+    location: center;
+    anchor: center;
     width: 30em;
     padding: 18px;
     background-color: @base;
@@ -32,7 +31,12 @@ inputbar {
 prompt { text-color: @accent; }
 entry { placeholder: "Search"; placeholder-color: @muted; }
 listview { lines: 7; spacing: 3px; fixed-height: false; scrollbar: false; }
-element { padding: 10px 12px; spacing: 10px; border-radius: 7px; }
+element {
+    children: [ element-icon, element-text ];
+    padding: 10px 12px;
+    spacing: 10px;
+    border-radius: 7px;
+}
 element selected { background-color: @selected; text-color: @accent; }
-element-icon { size: 22px; background-color: inherit; }
+element-icon { size: 22px; expand: false; background-color: inherit; }
 element-text { vertical-align: 0.5; text-color: inherit; background-color: inherit; }
