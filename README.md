@@ -56,6 +56,12 @@ Workspaces **1, 3, 7, and 8** are for code. New windows for matching apps are
 routed to **2 Browser**, **4 Postman**, **5 Telegram**, **6 Files**,
 **9 Database**, and **10 VPN**.
 
+## Fish and SSH
+
+Alacritty starts Fish. Run `ssha` to unlock `~/.ssh/id_ed25519` in the
+shared OpenSSH agent for this login. New terminals reuse the agent. Run
+`sshd` to unload the key, or pass a key path to either command.
+
 ## Docker on demand
 
 Run `docker-up` to start the local Docker Engine and your existing Compose

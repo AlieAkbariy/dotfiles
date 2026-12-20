@@ -11,13 +11,13 @@ function fish_prompt
 
     set -l cwd (prompt_pwd)
     set -l branch (_prompt_git_branch)
-    set -l dirty (_prompt_git_dirty)
 
-    printf '%s%s%s %s%s%s' "$muted" (whoami) "$normal" "$blue" "$cwd" "$normal"
+    printf '%s%s%s %s%s%s' "$muted" $USER "$normal" "$blue" "$cwd" "$normal"
 
     if test -n "$branch"
         printf ' %sgit:%s%s%s' "$muted" "$purple" "$branch" "$normal"
-        if test -n "$dirty"
+        set -l dirty (_prompt_git_dirty)
+        if set -q dirty[1]
             printf '%s*%s' "$yellow" "$normal"
         end
     end
@@ -33,13 +33,14 @@ function fish_right_prompt
     set -l normal (set_color normal)
     set -l muted (set_color 6e7681)
 
-    if test "$CMD_DURATION" -gt 3000
+    if set -q CMD_DURATION[1]; and test "$CMD_DURATION" -gt 3000
         printf '%s%sms%s' "$muted" "$CMD_DURATION" "$normal"
     end
 end
 
 function _prompt_git_branch
     command git symbolic-ref --short HEAD 2>/dev/null
+    or command git rev-parse --short HEAD 2>/dev/null
 end
 
 function _prompt_git_dirty
