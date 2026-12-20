@@ -1,0 +1,16 @@
+/* Match page text while leaving common icon-font widgets to the site. */
+html body,
+html body :is(
+    article, section, main, header, footer, nav, aside, div, span,
+    p, h1, h2, h3, h4, h5, h6, a, li, dt, dd, label, button, input,
+    select, textarea, legend, small, strong, em, b, code, pre, blockquote,
+    figcaption, details, summary, th, td
+):not(:where(
+    [aria-hidden="true"], [aria-hidden="true"] *,
+    [role="img"], [role="img"] *,
+    [class*="icon" i], [class*="icon" i] *,
+    [class*="material-symbol" i], [class*="material-symbol" i] *,
+    [class~="fa"], [class*="fa-" i], [class*="glyphicon" i]
+)) {
+    font-family: "JetBrains Mono", "Vazirmatn NL", monospace !important;
+}

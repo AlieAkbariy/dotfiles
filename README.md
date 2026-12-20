@@ -65,14 +65,26 @@ routed to **2 Browser**, **4 Postman**, **5 Telegram**, **6 Files**,
 
 Firefox and Chrome use JetBrains Mono as their default web font and Vazirmatn
 NL for Arabic-script text. Fontconfig also uses Vazirmatn NL as the system
-fallback for Persian. If Chrome is open, its profile update waits until
-Chrome exits.
+fallback for Persian. Firefox also applies the fonts to text on sites that
+specify their own fonts. For the same override in Chrome, load the unpacked
+extension from `~/.local/share/browser-fonts` on the Extensions page.
 
 ## Fish and SSH
 
 Alacritty starts Fish. Run `ssha` to unlock `~/.ssh/id_ed25519` in the
 shared OpenSSH agent for this login. New terminals reuse the agent. Run
 `sshd` to unload the key, or pass a key path to either command.
+
+## Local development services
+
+`dev-up mysql` starts MySQL and the local Docker Engine when needed. Other
+service names are `postgres`, `rabbitmq`, `redis`, and `rustfs`. Run
+`dev-up` to start all five, `dev-down` to stop them, `dev-ps` for status,
+or `dev-logs SERVICE` to follow logs. All ports bind to localhost.
+
+The first start generates local credentials in `~/Docker/.env`. Named
+volumes keep service data after stopping. The Compose project has restart
+policies disabled.
 
 ## Docker on demand
 

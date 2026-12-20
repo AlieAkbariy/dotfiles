@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "JetBrains Mono and Vazirmatn",
+  "version": "1.0.0",
+  "description": "Use JetBrains Mono for web text and Vazirmatn for Persian glyphs.",
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "css": ["fonts.css"],
+      "all_frames": true
+    }
+  ]
+}
