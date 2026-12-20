@@ -31,7 +31,7 @@ bindsym $mod+space exec --no-startup-id rofi -show drun
 bindsym $mod+grave exec --no-startup-id rofi -show window
 bindsym $mod+e workspace number $ws6; exec --no-startup-id $terminal --class Yazi -e yazi "$HOME"
 bindsym $mod+v exec --no-startup-id copyq toggle
-bindsym $mod+t exec --no-startup-id "$scripts/wallpaper" choose
+bindsym $mod+t exec --no-startup-id env "$scripts/wallpaper" choose
 bindsym $mod+l exec --no-startup-id xset s activate
 bindsym $mod+Shift+e exec --no-startup-id "$scripts/power-menu"
 bindsym $mod+Shift+c reload
