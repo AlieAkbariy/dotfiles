@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set the Arabic-script font in Firefox's default local profiles."""
+"""Set the Western and Arabic-script fonts in Firefox's default local profiles."""
 
 import configparser
 import os
@@ -11,6 +11,10 @@ profile_roots = (config_home / "mozilla/firefox", home / ".mozilla/firefox")
 start = "// BEGIN chezmoi Persian font"
 end = "// END chezmoi Persian font"
 font_prefs = f"""{start}
+user_pref("font.default.x-western", "sans-serif");
+user_pref("font.name.sans-serif.x-western", "JetBrains Mono");
+user_pref("font.name.serif.x-western", "JetBrains Mono");
+user_pref("font.name.monospace.x-western", "JetBrains Mono");
 user_pref("font.name.serif.ar", "Vazirmatn NL");
 user_pref("font.name.sans-serif.ar", "Vazirmatn NL");
 {end}

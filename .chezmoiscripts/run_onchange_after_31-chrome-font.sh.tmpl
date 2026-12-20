@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+# {{ include "tools/configure-chrome-font.py" | sha256sum }}
+
+systemctl --user is-active --quiet chezmoi-chrome-font.service && exit 0
+systemd-run --user --collect --unit=chezmoi-chrome-font \
+    --setenv=XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}" \
+    /usr/bin/python3 {{ joinPath .chezmoi.sourceDir "tools/configure-chrome-font.py" | quote }}

@@ -61,11 +61,12 @@ Workspaces **1, 3, 7, and 8** are for code. New windows for matching apps are
 routed to **2 Browser**, **4 Postman**, **5 Telegram**, **6 Files**,
 **9 Database**, and **10 VPN**.
 
-## Persian fonts
+## Browser fonts
 
-The bundled Vazirmatn NL font is the system fallback for Persian text and
-the default proportional font for Arabic-script text in Firefox. JetBrains
-Mono and the Nerd Font remain available for UI text and workspace icons.
+Firefox and Chrome use JetBrains Mono as their default web font and Vazirmatn
+NL for Arabic-script text. Fontconfig also uses Vazirmatn NL as the system
+fallback for Persian. If Chrome is open, its profile update waits until
+Chrome exits.
 
 ## Fish and SSH
 
